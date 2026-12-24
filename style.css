@@ -1,0 +1,1676 @@
+
+/* =========================================================
+   インコのくらし - style.css
+   全画面共通デザイン
+========================================================= */
+
+
+/* =========================================================
+   1. 基本設定
+========================================================= */
+
+:root {
+  --color-sky: #b9e5ed;
+  --color-sky-dark: #83c9d8;
+  --color-cream: #fff8e8;
+  --color-white: #ffffff;
+  --color-green: #a9d7a0;
+  --color-green-dark: #79b879;
+  --color-yellow: #ffe59b;
+  --color-pink: #f5b9c7;
+  --color-brown: #92735c;
+  --color-text: #66594f;
+  --color-muted: #a89b90;
+  --color-border: #e9dcca;
+  --color-panel: rgba(255, 252, 241, 0.96);
+  --color-shadow: rgba(92, 119, 119, 0.16);
+
+  --radius-small: 12px;
+  --radius-medium: 20px;
+  --radius-large: 30px;
+
+  --shadow-soft:
+    0 6px 18px rgba(92, 119, 119, 0.12);
+
+  --shadow-card:
+    0 8px 22px rgba(92, 119, 119, 0.14);
+
+  --font-main:
+    "Noto Sans JP",
+    "Hiragino Kaku Gothic ProN",
+    "Yu Gothic",
+    Meiryo,
+    sans-serif;
+}
+
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+
+body {
+  background: var(--color-sky);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+
+button {
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+
+input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+
+input[type="text"] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+
+[hidden] {
+  display: none !important;
+}
+
+
+/* =========================================================
+   2. アプリ全体
+========================================================= */
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  background: var(--color-sky);
+  isolation: isolate;
+}
+
+
+.screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+  background:
+    linear-gradient(
+      180deg,
+      #c9edf0 0%,
+      #e4f4e8 52%,
+      #fff3dc 100%
+    );
+}
+
+
+.screen.active {
+  display: flex;
+}
+
+
+.screen-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 64px;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    18px
+    12px;
+  z-index: 5;
+}
+
+
+.screen-header h2 {
+  font-size: clamp(19px, 5vw, 25px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--color-text);
+  text-align: center;
+}
+
+
+.back-button {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--color-white);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.15s ease;
+}
+
+
+.back-button:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+
+/* =========================================================
+   3. 共通ボタン
+========================================================= */
+
+.menu-button,
+.primary-button,
+.action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 13px 22px;
+  border-radius: 18px;
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease;
+}
+
+
+.menu-button {
+  background: var(--color-white);
+  color: var(--color-text);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 5px 0 #dce7df,
+    0 8px 14px rgba(92, 119, 119, 0.12);
+}
+
+
+.primary-button {
+  background: var(--color-green);
+  color: #426c48;
+  box-shadow:
+    0 5px 0 #82b77e,
+    0 8px 14px rgba(92, 119, 119, 0.13);
+}
+
+
+.action-button {
+  background: var(--color-yellow);
+  color: #795c2d;
+  box-shadow:
+    0 4px 0 #e8ca7d,
+    0 7px 12px rgba(92, 119, 119, 0.12);
+}
+
+
+.menu-button:active,
+.primary-button:active,
+.action-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 rgba(92, 119, 119, 0.16);
+}
+
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--color-sky-dark);
+  outline-offset: 3px;
+}
+
+
+/* =========================================================
+   4. タイトル画面
+========================================================= */
+
+#title-screen {
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(
+      ellipse at 50% 28%,
+      #fffdf0 0%,
+      #fff6df 35%,
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      #aee0e8 0%,
+      #d5eff0 48%,
+      #dcefd8 100%
+    );
+}
+
+
+#title-screen::before,
+#title-screen::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+
+#title-screen::before {
+  width: 260px;
+  height: 260px;
+  top: -100px;
+  right: -70px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.24);
+}
+
+
+#title-screen::after {
+  width: 300px;
+  height: 300px;
+  bottom: -170px;
+  left: -80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+
+.title-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(88%, 420px);
+  gap: 46px;
+  padding: 30px 0;
+}
+
+
+#game-title {
+  color: #688d77;
+  font-size: clamp(32px, 9vw, 52px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-align: center;
+  line-height: 1.5;
+  text-shadow:
+    0 3px 0 #ffffff,
+    0 7px 14px rgba(95, 134, 111, 0.16);
+}
+
+
+.title-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  width: 100%;
+  max-width: 290px;
+}
+
+
+.title-menu .menu-button {
+  width: 100%;
+  min-height: 58px;
+  font-size: 17px;
+  border-radius: 20px;
+}
+
+
+/* =========================================================
+   5. インコ選択画面
+========================================================= */
+
+#bird-select-screen {
+  background:
+    linear-gradient(
+      180deg,
+      #c6e9ec 0%,
+      #e4f3e5 48%,
+      #fff5e3 100%
+    );
+}
+
+
+.bird-select-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 16px;
+  gap: 12px;
+  overflow: hidden;
+}
+
+
+.preview-area {
+  position: relative;
+  width: 100%;
+  min-height: 190px;
+  flex: 1;
+  max-height: 42%;
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.8);
+  border-radius: var(--radius-large);
+  background:
+    linear-gradient(
+      180deg,
+      #e5f6f1,
+      #d7ece6 72%,
+      #c5e2d4
+    );
+  box-shadow: var(--shadow-card);
+}
+
+
+.preview-area canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+
+.preview-name {
+  position: absolute;
+  left: 50%;
+  bottom: 38px;
+  transform: translateX(-50%);
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--color-text);
+  font-weight: 800;
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+
+.preview-help {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  text-align: center;
+  font-size: 10px;
+  color: #7d9689;
+  pointer-events: none;
+}
+
+
+.bird-list-area {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 10px;
+  max-height: 37%;
+  min-height: 120px;
+}
+
+
+.bird-list-area h3 {
+  font-size: 15px;
+  font-weight: 800;
+  padding-left: 5px;
+}
+
+
+.bird-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px 3px 8px;
+}
+
+
+.bird-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 104px;
+  padding: 9px 5px;
+  gap: 5px;
+  border-radius: 16px;
+  background: var(--color-white);
+  border: 2px solid transparent;
+  box-shadow: var(--shadow-soft);
+  transition:
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+
+.bird-card.selected {
+  border-color: var(--color-green-dark);
+  background: #f4fff0;
+  transform: translateY(-2px);
+}
+
+
+.bird-card:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+
+.bird-card-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #eaf5e9;
+  font-size: 26px;
+}
+
+
+.bird-card-name {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+
+.bird-card-status {
+  color: var(--color-green-dark);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+
+.bird-card.locked {
+  background: #eceae5;
+  filter: grayscale(0.8);
+}
+
+
+.bird-card.locked .bird-card-status {
+  color: #a39a8e;
+}
+
+
+.screen-footer {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  padding:
+    8px
+    0
+    max(14px, env(safe-area-inset-bottom));
+}
+
+
+.screen-footer .primary-button {
+  width: min(100%, 320px);
+}
+
+
+/* =========================================================
+   6. 名前入力画面
+========================================================= */
+
+#name-screen {
+  align-items: center;
+}
+
+
+.name-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-height: 0;
+  padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+  gap: 24px;
+  overflow-y: auto;
+}
+
+
+.name-content .preview-area {
+  width: min(100%, 360px);
+  height: 38vh;
+  min-height: 200px;
+  max-height: 340px;
+  flex: none;
+}
+
+
+.name-input-area {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 360px);
+  gap: 10px;
+}
+
+
+.name-input-area label {
+  font-weight: 800;
+  font-size: 15px;
+}
+
+
+#bird-name-input {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+  border: 2px solid #d8e8d6;
+  border-radius: 15px;
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: 17px;
+  outline: none;
+}
+
+
+#bird-name-input:focus {
+  border-color: var(--color-green-dark);
+  box-shadow: 0 0 0 4px rgba(121, 184, 121, 0.13);
+}
+
+
+#bird-name-input::placeholder {
+  color: #c0b9af;
+}
+
+
+.input-help {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+
+#start-game-button {
+  width: min(100%, 360px);
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+
+/* =========================================================
+   7. ゲーム本編
+========================================================= */
+
+#game-screen {
+  background: #c5e8e7;
+}
+
+
+#game-world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #c5e8e7;
+}
+
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+
+#game-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+
+#game-hud button,
+#game-hud input,
+#game-hud .joystick-area {
+  pointer-events: auto;
+}
+
+
+.hud-top {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+
+.hud-bird-info,
+.hud-time-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgba(255, 252, 241, 0.93);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+
+.hud-bird-info {
+  flex: 1;
+}
+
+
+.hud-time-info {
+  text-align: right;
+}
+
+
+#hud-bird-name {
+  font-size: 14px;
+}
+
+
+#hud-game-time {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+.icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 43px;
+  height: 43px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow-soft);
+  font-size: 23px;
+}
+
+
+.status-panel {
+  position: absolute;
+  top: 76px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(142px, 38vw);
+  padding: 11px;
+  border-radius: 16px;
+  background: rgba(255, 252, 241, 0.91);
+  box-shadow: var(--shadow-soft);
+}
+
+
+.status-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 7px;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+
+.status-item progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 9px;
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e8e2d5;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+
+.status-item progress::-webkit-progress-bar {
+  background: #e8e2d5;
+  border-radius: 999px;
+}
+
+
+.status-item progress::-webkit-progress-value {
+  background: var(--color-green-dark);
+  border-radius: 999px;
+}
+
+
+.status-item progress::-moz-progress-bar {
+  background: var(--color-green-dark);
+  border-radius: 999px;
+}
+
+
+#water-bar::-webkit-progress-value {
+  background: #81c9e2;
+}
+
+
+#water-bar::-moz-progress-bar {
+  background: #81c9e2;
+}
+
+
+#stamina-bar::-webkit-progress-value {
+  background: #efbd7c;
+}
+
+
+#stamina-bar::-moz-progress-bar {
+  background: #efbd7c;
+}
+
+
+.game-message {
+  position: absolute;
+  left: 50%;
+  top: 25%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 85%;
+  padding: 10px 17px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+
+.game-message.visible {
+  opacity: 1;
+}
+
+
+.interaction-area {
+  position: absolute;
+  left: 50%;
+  bottom: 25%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 90%;
+  pointer-events: none;
+}
+
+
+.interaction-area .action-button {
+  min-width: 100px;
+  pointer-events: auto;
+}
+
+
+.controls-help {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--color-text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   8. スマホ操作
+========================================================= */
+
+.mobile-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: none;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 25px;
+  pointer-events: none;
+}
+
+
+.joystick-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: 120px;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+
+.joystick-base {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 105px;
+  height: 105px;
+  border: 3px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.34);
+  box-shadow: var(--shadow-soft);
+}
+
+
+.joystick-knob {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 10px rgba(92, 119, 119, 0.16);
+  pointer-events: none;
+}
+
+
+.jump-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 13px;
+  border-radius: 50%;
+  background: var(--color-yellow);
+  color: #86652f;
+  font-size: 32px;
+  font-weight: 900;
+  box-shadow:
+    0 5px 0 #e7ca7f,
+    var(--shadow-soft);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+
+.jump-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #e7ca7f;
+}
+
+
+/* =========================================================
+   9. ゲーム内メニュー
+========================================================= */
+
+.overlay-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(71, 91, 87, 0.42);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+
+.panel-content {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: min(100%, 350px);
+  max-height: 90%;
+  padding: 25px 22px;
+  border-radius: 26px;
+  background: var(--color-panel);
+  box-shadow: var(--shadow-card);
+  overflow-y: auto;
+}
+
+
+.panel-content h2 {
+  margin-bottom: 8px;
+  font-size: 24px;
+  text-align: center;
+}
+
+
+.panel-content .menu-button {
+  width: 100%;
+  min-height: 45px;
+  font-size: 14px;
+}
+
+
+/* =========================================================
+   10. セーブデータ画面
+========================================================= */
+
+#continue-screen {
+  align-items: center;
+}
+
+
+.save-slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(92%, 440px);
+  margin: 24px auto;
+  overflow-y: auto;
+}
+
+
+.save-slot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-soft);
+}
+
+
+.save-slot-number {
+  grid-column: 1 / -1;
+  color: var(--color-green-dark);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+
+.save-slot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+
+.save-bird-name {
+  font-size: 16px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+
+.save-bird-details {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+
+.save-load-button {
+  min-width: 90px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--color-green);
+  color: #426c48;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   11. 設定画面
+========================================================= */
+
+#settings-screen {
+  align-items: center;
+}
+
+
+.settings-content {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  width: min(90%, 420px);
+  margin: 35px auto;
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--color-panel);
+  box-shadow: var(--shadow-soft);
+}
+
+
+.setting-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+}
+
+
+.setting-item label {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+
+.setting-item input[type="range"] {
+  grid-column: 1 / 2;
+  width: 100%;
+  accent-color: var(--color-green-dark);
+}
+
+
+.setting-item output {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--color-green-dark);
+}
+
+
+/* =========================================================
+   12. 図鑑画面
+========================================================= */
+
+#encyclopedia-screen {
+  align-items: center;
+}
+
+
+#encyclopedia-list {
+  width: min(92%, 480px);
+  max-height: 42%;
+  margin: 15px auto;
+}
+
+
+#encyclopedia-preview {
+  width: min(92%, 420px);
+  height: 35%;
+  min-height: 160px;
+  flex: none;
+  margin-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+
+/* =========================================================
+   13. ミッション画面
+========================================================= */
+
+#missions-screen {
+  align-items: center;
+}
+
+
+.mission-category-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: min(95%, 480px);
+  margin: 15px auto 10px;
+}
+
+
+.mission-tab {
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+.mission-tab.active {
+  background: var(--color-green);
+  color: #426c48;
+  box-shadow: 0 3px 0 #82b77e;
+}
+
+
+.mission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(95%, 480px);
+  max-height: 70%;
+  padding: 5px 3px 20px;
+  overflow-y: auto;
+}
+
+
+.mission-item {
+  padding: 15px;
+  border-radius: 16px;
+  background: var(--color-panel);
+  box-shadow: var(--shadow-soft);
+}
+
+
+.mission-item h3 {
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+
+.mission-item p {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+
+.mission-progress {
+  margin-top: 9px;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e8e2d5;
+}
+
+
+.mission-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-green-dark);
+}
+
+
+/* =========================================================
+   14. エンディング画面
+========================================================= */
+
+#ending-screen {
+  align-items: center;
+  justify-content: center;
+  background:
+    linear-gradient(
+      180deg,
+      #d4e8e8,
+      #f3eee2,
+      #e8d9d0
+    );
+}
+
+
+.ending-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(90%, 420px);
+  max-height: 95%;
+  padding: 20px 0;
+  gap: 15px;
+  overflow-y: auto;
+}
+
+
+.ending-content h2 {
+  font-size: 27px;
+  text-align: center;
+}
+
+
+.ending-scene {
+  width: 100%;
+  height: 210px;
+  min-height: 150px;
+  overflow: hidden;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+
+.ending-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
+#ending-message {
+  font-size: 14px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+
+.ending-record {
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+  line-height: 2;
+}
+
+
+.ending-content .menu-button,
+.ending-content .primary-button {
+  width: 100%;
+}
+
+
+/* =========================================================
+   15. 確認ダイアログ
+========================================================= */
+
+.dialog-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(61, 75, 69, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+
+.dialog-content {
+  width: min(100%, 340px);
+  padding: 25px;
+  border-radius: 24px;
+  background: var(--color-cream);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+
+.dialog-content h2 {
+  margin-bottom: 15px;
+  font-size: 21px;
+}
+
+
+.dialog-content p {
+  margin-bottom: 22px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+
+.dialog-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+
+.dialog-buttons button {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 8px;
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   16. 通知
+========================================================= */
+
+.notification {
+  position: absolute;
+  z-index: 50;
+  top: max(18px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--color-text);
+  box-shadow: var(--shadow-card);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+
+/* =========================================================
+   17. スクロールバー
+========================================================= */
+
+.bird-grid::-webkit-scrollbar,
+.mission-list::-webkit-scrollbar,
+.save-slot-list::-webkit-scrollbar,
+.panel-content::-webkit-scrollbar,
+.name-content::-webkit-scrollbar {
+  width: 5px;
+}
+
+
+.bird-grid::-webkit-scrollbar-thumb,
+.mission-list::-webkit-scrollbar-thumb,
+.save-slot-list::-webkit-scrollbar-thumb,
+.panel-content::-webkit-scrollbar-thumb,
+.name-content::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(121, 184, 121, 0.45);
+}
+
+
+.bird-grid::-webkit-scrollbar-track,
+.mission-list::-webkit-scrollbar-track,
+.save-slot-list::-webkit-scrollbar-track,
+.panel-content::-webkit-scrollbar-track,
+.name-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+
+/* =========================================================
+   18. スマートフォン対応
+========================================================= */
+
+@media (max-width: 700px) {
+
+  .mobile-controls {
+    display: flex;
+  }
+
+  .controls-help {
+    display: none;
+  }
+
+  .title-content {
+    gap: 40px;
+  }
+
+  .bird-select-content {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .bird-list-area {
+    max-height: 34%;
+  }
+
+  .preview-area {
+    min-height: 175px;
+  }
+
+  .status-panel {
+    width: 125px;
+  }
+
+  .interaction-area {
+    bottom: 29%;
+  }
+
+}
+
+
+@media (max-width: 380px) {
+
+  .screen-header {
+    min-height: 58px;
+  }
+
+  .screen-header h2 {
+    font-size: 18px;
+  }
+
+  .bird-card {
+    min-height: 92px;
+  }
+
+  .bird-card-preview {
+    width: 38px;
+    height: 38px;
+    font-size: 22px;
+  }
+
+  .joystick-area {
+    width: 105px;
+    height: 105px;
+  }
+
+  .joystick-base {
+    width: 92px;
+    height: 92px;
+  }
+
+  .jump-button {
+    width: 64px;
+    height: 64px;
+  }
+
+  .hud-bird-info,
+  .hud-time-info {
+    padding: 7px 9px;
+  }
+
+}
+
+
+/* =========================================================
+   19. PC対応
+========================================================= */
+
+@media (min-width: 701px) {
+
+  .title-content {
+    width: 420px;
+  }
+
+  .bird-select-content {
+    width: min(100%, 850px);
+    margin: 0 auto;
+  }
+
+  .bird-select-content .preview-area {
+    max-height: 48%;
+  }
+
+  .bird-list-area {
+    max-height: 32%;
+  }
+
+  .bird-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .name-content {
+    justify-content: center;
+  }
+
+  .name-content .preview-area {
+    height: 35vh;
+  }
+
+  .status-panel {
+    width: 160px;
+  }
+
+}
+
+
+/* =========================================================
+   20. 画面の高さが小さい場合
+========================================================= */
+
+@media (max-height: 650px) {
+
+  .title-content {
+    gap: 25px;
+  }
+
+  .title-menu {
+    gap: 12px;
+  }
+
+  .title-menu .menu-button {
+    min-height: 48px;
+  }
+
+  .bird-select-content {
+    gap: 7px;
+  }
+
+  .preview-area {
+    min-height: 135px;
+  }
+
+  .bird-list-area {
+    max-height: 32%;
+  }
+
+  .name-content {
+    gap: 12px;
+  }
+
+  .name-content .preview-area {
+    min-height: 150px;
+    height: 28vh;
+  }
+
+}
+
+
+/* =========================================================
+   21. アニメーション
+========================================================= */
+
+@keyframes softFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.screen.active {
+  animation: softFadeIn 0.22s ease-out;
+}
+
+
+@keyframes gentlePulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+
+.primary-button:not(:disabled):active {
+  filter: brightness(0.97);
+}
+
+
+/* =========================================================
+   22. iPhone・タッチ操作の調整
+========================================================= */
+
+#game-canvas,
+#bird-preview-canvas,
+#name-preview-canvas,
+#encyclopedia-canvas,
+#ending-canvas,
+#joystick-area,
+#jump-button {
+  touch-action: none;
+}
+
+
+#app,
+.screen,
+#game-world {
+  overscroll-behavior: none;
+}
+
+
+@supports (-webkit-touch-callout: none) {
+
+  body {
+    min-height: -webkit-fill-available;
+  }
+
+  #app {
+    min-height: -webkit-fill-available;
+  }
+
+}
+
+
+/* =========================================================
+   23. 動きを減らす設定
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+}
+
+
+/* =========================================================
+   END
+========================================================= */

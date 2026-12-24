@@ -1,0 +1,654 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#b9e5ed">
+  <meta name="description" content="小さなインコになって、1Kのお部屋で暮らす3D生活シミュレーションゲーム">
+
+  <title>インコのくらし</title>
+
+  <link rel="stylesheet" href="./style.css">
+
+  <!-- Three.jsの読み込み設定 -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <script type="module" src="./game.js"></script>
+</head>
+
+<body>
+  <main id="app">
+
+    <!-- =====================================
+         タイトル画面
+    ====================================== -->
+    <section id="title-screen" class="screen active" aria-label="タイトル画面">
+
+      <div class="title-content">
+        <h1 id="game-title">インコのくらし</h1>
+
+        <nav class="title-menu" aria-label="タイトルメニュー">
+          <button id="new-game-button" class="menu-button" type="button">
+            はじめから
+          </button>
+
+          <button id="continue-button" class="menu-button" type="button">
+            つづきから
+          </button>
+
+          <button id="title-settings-button" class="menu-button" type="button">
+            設定
+          </button>
+        </nav>
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         インコの見た目選択画面
+    ====================================== -->
+    <section id="bird-select-screen" class="screen" aria-label="インコ選択画面" hidden>
+
+      <header class="screen-header">
+        <button class="back-button" id="bird-select-back" type="button">
+          戻る
+        </button>
+
+        <h2>インコを選ぼう</h2>
+      </header>
+
+      <div class="bird-select-content">
+
+        <!-- 3Dプレビュー -->
+        <div id="bird-preview-area" class="preview-area">
+
+          <canvas
+            id="bird-preview-canvas"
+            aria-label="選択中のインコの3Dプレビュー"
+          ></canvas>
+
+          <p id="bird-preview-name" class="preview-name">
+            セキセイインコ
+          </p>
+
+          <p class="preview-help">
+            ドラッグして回転・ピンチして拡大縮小
+          </p>
+
+        </div>
+
+
+        <!-- インコ一覧 -->
+        <div class="bird-list-area">
+
+          <h3>見た目を選択</h3>
+
+          <div id="bird-list" class="bird-grid">
+
+            <!-- 初期解放インコ -->
+            <button
+              class="bird-card selected"
+              type="button"
+              data-bird-id="budgie-green-yellow"
+              aria-pressed="true"
+            >
+              <span class="bird-card-preview" aria-hidden="true">
+                🐦
+              </span>
+              <span class="bird-card-name">ノーマル</span>
+              <span class="bird-card-status">選択可能</span>
+            </button>
+
+
+            <!-- 未解放インコ -->
+            <button
+              class="bird-card locked"
+              type="button"
+              data-bird-id="budgie-blue"
+              disabled
+            >
+              <span class="bird-card-preview" aria-hidden="true">
+                🔒
+              </span>
+              <span class="bird-card-name">ブルー</span>
+              <span class="bird-card-status">未解放</span>
+            </button>
+
+            <button
+              class="bird-card locked"
+              type="button"
+              data-bird-id="budgie-white"
+              disabled
+            >
+              <span class="bird-card-preview" aria-hidden="true">
+                🔒
+              </span>
+              <span class="bird-card-name">ホワイト</span>
+              <span class="bird-card-status">未解放</span>
+            </button>
+
+            <button
+              class="bird-card locked"
+              type="button"
+              data-bird-id="budgie-yellow"
+              disabled
+            >
+              <span class="bird-card-preview" aria-hidden="true">
+                🔒
+              </span>
+              <span class="bird-card-name">イエロー</span>
+              <span class="bird-card-status">未解放</span>
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <div class="screen-footer">
+          <button
+            id="bird-select-confirm"
+            class="primary-button"
+            type="button"
+          >
+            このインコに決める
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         名前入力画面
+    ====================================== -->
+    <section id="name-screen" class="screen" aria-label="名前入力画面" hidden>
+
+      <header class="screen-header">
+        <button class="back-button" id="name-screen-back" type="button">
+          戻る
+        </button>
+
+        <h2>名前をつけよう</h2>
+      </header>
+
+      <div class="name-content">
+
+        <div id="name-preview-area" class="preview-area">
+
+          <canvas
+            id="name-preview-canvas"
+            aria-label="選択したインコの3Dプレビュー"
+          ></canvas>
+
+        </div>
+
+        <div class="name-input-area">
+
+          <label for="bird-name-input">
+            インコの名前
+          </label>
+
+          <input
+            id="bird-name-input"
+            type="text"
+            placeholder="名前を入力してね"
+            autocomplete="off"
+            enterkeyhint="done"
+          >
+
+          <p class="input-help">
+            名前はあとからいつでも変更できるよ。
+          </p>
+
+        </div>
+
+        <button
+          id="start-game-button"
+          class="primary-button"
+          type="button"
+        >
+          この名前で始める
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         ゲーム本編
+    ====================================== -->
+    <section id="game-screen" class="screen" aria-label="ゲーム画面" hidden>
+
+      <!-- 3Dゲーム空間 -->
+      <div id="game-world">
+
+        <canvas
+          id="game-canvas"
+          aria-label="インコが暮らす部屋の3D画面"
+        ></canvas>
+
+      </div>
+
+
+      <!-- HUD -->
+      <div id="game-hud">
+
+        <div class="hud-top">
+
+          <div class="hud-bird-info">
+            <span id="hud-bird-name">インコ</span>
+            <span id="hud-bird-age">0歳</span>
+          </div>
+
+          <div class="hud-time-info">
+            <span id="hud-game-time">07:00</span>
+            <span id="hud-life-days">生存 1日目</span>
+          </div>
+
+          <button
+            id="game-menu-button"
+            class="icon-button"
+            type="button"
+            aria-label="ゲームメニュー"
+          >
+            ☰
+          </button>
+
+        </div>
+
+
+        <!-- ステータス -->
+        <div class="status-panel">
+
+          <div class="status-item">
+            <label for="hunger-bar">おなか</label>
+            <progress id="hunger-bar" max="100" value="100"></progress>
+            <span id="hunger-value">100</span>
+          </div>
+
+          <div class="status-item">
+            <label for="water-bar">水分</label>
+            <progress id="water-bar" max="100" value="100"></progress>
+            <span id="water-value">100</span>
+          </div>
+
+          <div class="status-item">
+            <label for="stamina-bar">体力</label>
+            <progress id="stamina-bar" max="100" value="100"></progress>
+            <span id="stamina-value">100</span>
+          </div>
+
+        </div>
+
+
+        <!-- 状況メッセージ -->
+        <div
+          id="game-message"
+          class="game-message"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+
+        <!-- 周囲のオブジェクトに応じた行動ボタン -->
+        <div id="interaction-area" class="interaction-area">
+
+          <button id="eat-button" class="action-button" type="button" hidden>
+            食べる
+          </button>
+
+          <button id="drink-button" class="action-button" type="button" hidden>
+            飲む
+          </button>
+
+          <button id="sleep-button" class="action-button" type="button" hidden>
+            眠る
+          </button>
+
+          <button id="wake-button" class="action-button" type="button" hidden>
+            起きる
+          </button>
+
+        </div>
+
+
+        <!-- PC操作説明 -->
+        <div id="pc-controls-help" class="controls-help">
+          WASD：移動　Space / J：ジャンプ　K：アクション
+        </div>
+
+
+        <!-- スマホ操作 -->
+        <div id="mobile-controls" class="mobile-controls">
+
+          <div id="joystick-area" class="joystick-area">
+            <div id="joystick-base" class="joystick-base">
+              <div id="joystick-knob" class="joystick-knob"></div>
+            </div>
+          </div>
+
+          <button
+            id="jump-button"
+            class="jump-button"
+            type="button"
+            aria-label="ジャンプ"
+          >
+            ↑
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- =====================================
+           ゲーム内メニュー
+      ====================================== -->
+      <section id="game-menu-panel" class="overlay-panel" hidden>
+
+        <div class="panel-content">
+
+          <h2>メニュー</h2>
+
+          <button id="resume-button" class="menu-button" type="button">
+            ゲームに戻る
+          </button>
+
+          <button id="change-name-button" class="menu-button" type="button">
+            名前を変更
+          </button>
+
+          <button id="encyclopedia-button" class="menu-button" type="button">
+            図鑑
+          </button>
+
+          <button id="missions-button" class="menu-button" type="button">
+            ミッション
+          </button>
+
+          <button id="game-settings-button" class="menu-button" type="button">
+            設定
+          </button>
+
+          <button id="manual-save-button" class="menu-button" type="button">
+            セーブ
+          </button>
+
+          <button id="return-title-button" class="menu-button" type="button">
+            タイトルへ戻る
+          </button>
+
+        </div>
+
+      </section>
+
+    </section>
+
+
+    <!-- =====================================
+         つづきから・セーブデータ選択
+    ====================================== -->
+    <section id="continue-screen" class="screen" aria-label="セーブデータ選択画面" hidden>
+
+      <header class="screen-header">
+        <button class="back-button" id="continue-back" type="button">
+          戻る
+        </button>
+
+        <h2>つづきから</h2>
+      </header>
+
+      <div class="save-slot-list">
+
+        <div id="save-slot-1" class="save-slot">
+          <span class="save-slot-number">データ 1</span>
+          <div class="save-slot-info">
+            <span class="save-bird-name">空きスロット</span>
+            <span class="save-bird-details"></span>
+          </div>
+          <button class="save-load-button" type="button" data-slot="1" disabled>
+            読み込む
+          </button>
+        </div>
+
+        <div id="save-slot-2" class="save-slot">
+          <span class="save-slot-number">データ 2</span>
+          <div class="save-slot-info">
+            <span class="save-bird-name">空きスロット</span>
+            <span class="save-bird-details"></span>
+          </div>
+          <button class="save-load-button" type="button" data-slot="2" disabled>
+            読み込む
+          </button>
+        </div>
+
+        <div id="save-slot-3" class="save-slot">
+          <span class="save-slot-number">データ 3</span>
+          <div class="save-slot-info">
+            <span class="save-bird-name">空きスロット</span>
+            <span class="save-bird-details"></span>
+          </div>
+          <button class="save-load-button" type="button" data-slot="3" disabled>
+            読み込む
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         設定画面
+    ====================================== -->
+    <section id="settings-screen" class="screen" aria-label="設定画面" hidden>
+
+      <header class="screen-header">
+        <button class="back-button" id="settings-back" type="button">
+          戻る
+        </button>
+
+        <h2>設定</h2>
+      </header>
+
+      <div class="settings-content">
+
+        <div class="setting-item">
+          <label for="bgm-volume">BGM音量</label>
+          <input
+            id="bgm-volume"
+            type="range"
+            min="0"
+            max="100"
+            value="70"
+          >
+          <output id="bgm-volume-value">70</output>
+        </div>
+
+        <div class="setting-item">
+          <label for="se-volume">効果音音量</label>
+          <input
+            id="se-volume"
+            type="range"
+            min="0"
+            max="100"
+            value="80"
+          >
+          <output id="se-volume-value">80</output>
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         図鑑画面
+    ====================================== -->
+    <section id="encyclopedia-screen" class="screen" aria-label="インコ図鑑" hidden>
+
+      <header class="screen-header">
+        <button class="back-button" id="encyclopedia-back" type="button">
+          戻る
+        </button>
+
+        <h2>インコ図鑑</h2>
+      </header>
+
+      <div id="encyclopedia-list" class="bird-grid">
+
+        <!-- JavaScriptで解放状況と一覧を管理 -->
+
+      </div>
+
+      <div id="encyclopedia-preview" class="preview-area">
+        <canvas
+          id="encyclopedia-canvas"
+          aria-label="図鑑のインコ3Dプレビュー"
+        ></canvas>
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         ミッション画面
+    ====================================== -->
+    <section id="missions-screen" class="screen" aria-label="ミッション画面" hidden>
+
+      <header class="screen-header">
+        <button class="back-button" id="missions-back" type="button">
+          戻る
+        </button>
+
+        <h2>ミッション</h2>
+      </header>
+
+      <div class="mission-category-tabs">
+
+        <button class="mission-tab active" type="button" data-category="survival">
+          生存
+        </button>
+
+        <button class="mission-tab" type="button" data-category="action">
+          行動
+        </button>
+
+        <button class="mission-tab" type="button" data-category="ending">
+          エンディング
+        </button>
+
+        <button class="mission-tab" type="button" data-category="secret">
+          隠し
+        </button>
+
+      </div>
+
+      <div id="mission-list" class="mission-list">
+
+        <!-- JavaScriptでミッションを表示 -->
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         死亡・エンディング画面
+    ====================================== -->
+    <section id="ending-screen" class="screen" aria-label="エンディング画面" hidden>
+
+      <div class="ending-content">
+
+        <h2 id="ending-title">エンディング</h2>
+
+        <div id="ending-scene" class="ending-scene">
+          <canvas
+            id="ending-canvas"
+            aria-label="エンディングの3D演出"
+          ></canvas>
+        </div>
+
+        <p id="ending-message"></p>
+
+        <div class="ending-record">
+          <p>名前：<span id="ending-bird-name"></span></p>
+          <p>生存日数：<span id="ending-life-days"></span></p>
+          <p>年齢：<span id="ending-age"></span></p>
+          <p>最期：<span id="ending-cause"></span></p>
+        </div>
+
+        <button id="ending-record-button" class="menu-button" type="button">
+          記録を見る
+        </button>
+
+        <button id="new-bird-after-ending" class="primary-button" type="button">
+          新しいインコを迎える
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================
+         共通確認ダイアログ
+    ====================================== -->
+    <div
+      id="confirm-dialog"
+      class="dialog-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      hidden
+    >
+
+      <div class="dialog-content">
+
+        <h2 id="confirm-title">確認</h2>
+
+        <p id="confirm-message"></p>
+
+        <div class="dialog-buttons">
+
+          <button id="confirm-cancel" class="menu-button" type="button">
+            キャンセル
+          </button>
+
+          <button id="confirm-ok" class="primary-button" type="button">
+            決定
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =====================================
+         共通通知
+    ====================================== -->
+    <div
+      id="notification"
+      class="notification"
+      role="status"
+      aria-live="polite"
+      hidden
+    ></div>
+
+  </main>
+
+</body>
+</html>
