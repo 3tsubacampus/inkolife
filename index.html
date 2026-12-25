@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -254,6 +253,7 @@
           <div class="hud-time-info">
             <span id="hud-game-time">07:00</span>
             <span id="hud-life-days">生存 1日目</span>
+            <span id="hud-coins" class="coin-balance">🪙 0</span>
           </div>
 
           <button
@@ -319,6 +319,8 @@
           <button id="wake-button" class="action-button" type="button" hidden>
             起きる
           </button>
+          <button id="bath-button" class="action-button" type="button" hidden>水浴び</button>
+          <button id="cage-door-button" class="action-button" type="button" hidden>扉を開ける</button>
 
         </div>
 
@@ -351,6 +353,29 @@
 
       </div>
 
+
+      <button id="outfit-open-button" type="button">きせかえ・ショップ</button>
+      <section id="outfit-panel" aria-label="着せ替え・ショップ" hidden>
+        <div class="outfit-header">
+          <h3>インコのきせかえ</h3>
+          <strong id="outfit-coins">🪙 0 コイン</strong>
+        </div>
+        <p id="outfit-rate" class="outfit-rate"></p>
+        <div class="outfit-tabs" role="tablist">
+          <button id="outfit-tab-owned" type="button" role="tab" aria-selected="true" class="active">きせかえ</button>
+          <button id="outfit-tab-shop" type="button" role="tab" aria-selected="false">ショップ</button>
+        </div>
+        <div id="outfit-list"></div>
+        <button id="outfit-close" type="button">戻る</button>
+      </section>
+      <section id="christmas-dialog" class="christmas-dialog" role="dialog" aria-modal="true" aria-labelledby="christmas-title" hidden>
+        <div class="christmas-card">
+          <span class="christmas-icon" aria-hidden="true">🎅</span>
+          <h2 id="christmas-title">サンタ帽をプレゼント！</h2>
+          <p>きせかえから装着できるよ。</p>
+          <button id="christmas-ok" class="menu-button" type="button">受け取る</button>
+        </div>
+      </section>
 
       <!-- =====================================
            ゲーム内メニュー
@@ -417,9 +442,10 @@
             <span class="save-bird-name">空きスロット</span>
             <span class="save-bird-details"></span>
           </div>
-          <button class="save-load-button" type="button" data-slot="1" disabled>
-            読み込む
-          </button>
+          <div class="save-slot-actions">
+            <button class="save-load-button" type="button" data-slot="1" disabled>読み込む</button>
+            <button class="save-delete-button" type="button" data-slot="1" disabled>削除</button>
+          </div>
         </div>
 
         <div id="save-slot-2" class="save-slot">
@@ -428,9 +454,10 @@
             <span class="save-bird-name">空きスロット</span>
             <span class="save-bird-details"></span>
           </div>
-          <button class="save-load-button" type="button" data-slot="2" disabled>
-            読み込む
-          </button>
+          <div class="save-slot-actions">
+            <button class="save-load-button" type="button" data-slot="2" disabled>読み込む</button>
+            <button class="save-delete-button" type="button" data-slot="2" disabled>削除</button>
+          </div>
         </div>
 
         <div id="save-slot-3" class="save-slot">
@@ -439,9 +466,10 @@
             <span class="save-bird-name">空きスロット</span>
             <span class="save-bird-details"></span>
           </div>
-          <button class="save-load-button" type="button" data-slot="3" disabled>
-            読み込む
-          </button>
+          <div class="save-slot-actions">
+            <button class="save-load-button" type="button" data-slot="3" disabled>読み込む</button>
+            <button class="save-delete-button" type="button" data-slot="3" disabled>削除</button>
+          </div>
         </div>
 
       </div>
@@ -486,6 +514,17 @@
             value="80"
           >
           <output id="se-volume-value">80</output>
+        </div>
+        <div class="setting-item extra-setting">
+          <label for="camera-mode">視点</label>
+          <select id="camera-mode">
+            <option value="third">三人称視点</option>
+            <option value="first">一人称視点</option>
+          </select>
+        </div>
+        <div id="debug-setting" class="setting-item extra-setting" hidden>
+          <label for="debug-mode">デバッグモード</label>
+          <label class="debug-switch"><input id="debug-mode" type="checkbox"> ON（全アイテム無料）</label>
         </div>
 
       </div>
@@ -555,6 +594,7 @@
 
       </div>
 
+      <p id="mission-coins" class="mission-coin-balance">所持コイン：0</p>
       <div id="mission-list" class="mission-list">
 
         <!-- JavaScriptでミッションを表示 -->
