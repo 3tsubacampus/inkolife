@@ -538,8 +538,8 @@ let ownerBodyColliders=[];
 let sinkBasin = null;
 let cageGroup = null;
 let bathSource = null;
-let pendingChristmasPopup = false;
-let gameSession = 0;
+let pendingChristmasPopup = "";
+let consumption = null;
 let notificationTimer = null;
 
 let previewRenderer;
@@ -1632,6 +1632,7 @@ function createBird() {
 
 const OWNER_OUTFITS=[
  {id:"casual-default",name:"いつもの服",price:0,top:0x8aa2a0,pants:0x8d9eb6,trim:0xeee8de,shoe:0x58616b,style:"shirt"},
+ {id:"santa-suit",name:"サンタ服",unlock:"christmas",limited:true,description:"12月限定プレゼント",top:0xc72f39,pants:0xc72f39,trim:0xfff6e6,shoe:0x2c2528,style:"santa"},
  ...[
  ["white-shirt","白シャツ",10,0xf3eee4,0x536374,0x667d94,0x473f39,"shirt"],
  ["navy-knit","紺のニット",12,0x3f536b,0xb29a78,0x7991a1,0x51463c,"knit"],
@@ -1650,7 +1651,15 @@ function applyOwnerOutfit(){
   const item=OWNER_OUTFITS.find(o=>o.id===state.ownerOutfit)||OWNER_OUTFITS[0],parts=ownerRoot.userData.clothes;
   if(!parts)return;
   for(const [key,arr] of Object.entries(parts))for(const mesh of arr)mesh.material.color.setHex(item[key]??item.top);
-  const old=ownerRoot.getObjectByName("owner-clothes-detail");if(old){ownerRoot.remove(old);old.traverse(m=>{m.geometry?.dispose();m.material?.dispose();});}
+  for (const name of ["owner-clothes-detail", "owner-hat-detail"]) {
+    const old = ownerRoot.getObjectByName(name);
+    if (!old) continue;
+    old.removeFromParent();
+    old.traverse(part => {
+      part.geometry?.dispose();
+      part.material?.dispose();
+    });
+  }
   const detail=new THREE.Group();detail.name="owner-clothes-detail";ownerRoot.add(detail);
   const box=(w,h,d,c,x,y,z)=>makeBox(detail,w,h,d,c,x,y,z);
   if(["stripe","pajama","winter","knit"].includes(item.style)){
@@ -1661,6 +1670,25 @@ function applyOwnerOutfit(){
   if(item.style==="hoodie"){box(.43,.15,.17,item.top,0,1.57,.20);box(.38,.17,.035,item.trim,0,.98,-.217);for(const x of [-.065,.065])box(.024,.23,.025,item.trim,x,1.45,-.23);}
   if(item.style==="apron"){box(.44,.64,.035,item.trim,0,1.18,-.23);for(const x of [-.20,.20])box(.055,.19,.02,item.trim,x,1.60,-.21);box(.32,.18,.04,0xc79671,0,.99,-.26);}
   if(item.style==="sport"){for(const x of [-.26,.26])box(.075,.68,.025,item.trim,x,1.20,-.214);}
+  if (item.style === "santa") {
+    box(.67,.09,.43,item.trim,0,.88,0);
+    box(.075,.66,.035,item.trim,0,1.22,-.212);
+    box(.67,.13,.44,0x2c2528,0,1.03,0);
+    box(.16,.11,.045,0xe4b850,0,1.03,-.228);
+    box(.095,.055,.02,0x2c2528,0,1.03,-.252);
+
+    const hat = new THREE.Group();
+    hat.name = "owner-hat-detail";
+    ownerRoot.userData.head.add(hat);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.10,12),material(item.trim));
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(.33,.48,12),material(item.top));
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(.083,10,8),material(item.trim));
+    brim.position.set(0,.61,0);
+    cone.position.set(-.045,.88,0);
+    cone.rotation.z = .25;
+    pom.position.set(-.105,1.11,0);
+    hat.add(brim,cone,pom);
+  }
 }
 function createOwner() {
   ownerRoot=new THREE.Group();
@@ -2076,9 +2104,10 @@ function loadGame(slotIndex) {
   }
 
   resetSession();
+  const savedOwnerOutfit = OWNER_OUTFITS.find(item => item.id === data.ownerOutfit);
   Object.assign(state, {
     equippedOutfit:Object.prototype.hasOwnProperty.call(data,"equippedOutfit")?data.equippedOutfit:outfitCommon.equipped,
-    ownerOutfit:outfitCommon.ownerPurchased.includes(data.ownerOutfit)?data.ownerOutfit:null,burnWaterCharge:Number(data.burnWaterCharge)||0,
+    ownerOutfit:savedOwnerOutfit && isOwnerOutfitOwned(savedOwnerOutfit) ? savedOwnerOutfit.id : null,burnWaterCharge:Number(data.burnWaterCharge)||0,
     birdType: data.birdType || "budgie-green-yellow",
     birdName: data.birdName || "インコ",
 
@@ -2325,7 +2354,7 @@ function endLife(cause) {
 
   syncBirdPosition();
   stopBath();
-  gameSession++;
+  clearConsumption();
   dismissConfirmDialog();
   DOM.gameMenu.hidden=true;$("outfit-panel").hidden=true;$("christmas-dialog").hidden=true;
   state.isDead = true;
@@ -3226,8 +3255,8 @@ function performAction() {
   updateInteraction();
   switch (state.interactionTarget) {
     case "cage-door": toggleCageDoor(); break;
-    case "eat": eatFood(); break;
-    case "drink": drinkWater(); break;
+    case "eat":
+    case "drink": startConsumption(state.interactionTarget); break;
     case "sleep": sleepBird(); break;
     case "bath": startBath(); break;
     case "stove":setStove(!state.stoveOn);addCommonMissionProgress("stove-use",1);saveGame();playSound("click");break;
@@ -3300,65 +3329,55 @@ function startBathSound() {
 }
 
 
-function eatFood() {
-  if (state.food <= 0 || state.interactionTarget !== "eat" || state.gamePaused) return;
+const CONSUMPTION_ACTIONS = {
+  eat: { meter: "hunger", supply: "food", duration: 1.8 },
+  drink: { meter: "water", supply: "waterSupply", duration: 1.6 }
+};
+const CONSUMPTION_INTERVAL = 0.5;
+const CONSUMPTION_RECOVERY = 2;
 
-  if (state.isEating || state.isDrinking) return;
+function startConsumption(action) {
+  const { meter, supply, duration } = CONSUMPTION_ACTIONS[action];
+  if (state.gamePaused || consumption || state[supply] <= 0 || state[meter] >= 100) return;
 
-  state.isEating = true;
+  consumption = { action, meter, supply, duration, elapsed: 0, recorded: false };
+  state.isEating = action === "eat";
+  state.isDrinking = action === "drink";
   state.gamePaused = true;
 
-
-  animateBird("eat", 0);
-
-  const amount = Math.min(30, state.food);
-
-  state.food -= amount;
-  state.hunger = Math.min(100, state.hunger + amount);
-
-  state.missionProgress.eat++;
-  addCommonMissionProgress("eat", 1);
-
-  playSound("eat");
-
-  const session = gameSession;
-  setTimeout(() => {
-    if (gameSession !== session) return;
-    state.isEating = false;
-    state.gamePaused = state.currentScreen !== "game-screen" || !DOM.gameMenu.hidden;
-    updateHUD();
-  }, 1800);
+  animateBird(action, 0);
+  playSound(action);
 }
 
+function clearConsumption() {
+  consumption = null;
+  state.isEating = false;
+  state.isDrinking = false;
+}
 
-function drinkWater() {
-  if (state.waterSupply <= 0 || state.interactionTarget !== "drink" || state.gamePaused) return;
+function updateConsumption(delta) {
+  if (!consumption) return;
 
-  if (state.isEating || state.isDrinking) return;
-
-  state.isDrinking = true;
-  state.gamePaused = true;
-
-
-  animateBird("drink", 0);
-
-  const amount = Math.min(35, state.waterSupply);
-
-  state.waterSupply -= amount;
-  state.water = Math.min(100, state.water + amount);
-
-  state.missionProgress.drink++;
-  addCommonMissionProgress("drink", 1);
-
-  playSound("drink");
-
-  const session = gameSession;
-  setTimeout(() => {
-    if (gameSession !== session) return;
-    state.isDrinking = false;
-    state.gamePaused = state.currentScreen !== "game-screen" || !DOM.gameMenu.hidden;
+  const { action, meter, supply, duration, elapsed } = consumption;
+  consumption.elapsed = Math.min(duration, elapsed + delta);
+  const previousTicks = Math.floor((elapsed + 1e-9) / CONSUMPTION_INTERVAL);
+  const currentTicks = Math.floor((consumption.elapsed + 1e-9) / CONSUMPTION_INTERVAL);
+  const amount = Math.min((currentTicks - previousTicks) * CONSUMPTION_RECOVERY, state[supply], 100 - state[meter]);
+  if (amount > 0) {
+    state[supply] -= amount;
+    state[meter] += amount;
+    if (!consumption.recorded) {
+      consumption.recorded = true;
+      state.missionProgress[action]++;
+      addCommonMissionProgress(action, 1);
+    }
     updateHUD();
-  }, 1600);
+  }
+
+  if (consumption.elapsed >= duration - 1e-9) {
+    clearConsumption();
+    state.gamePaused = state.currentScreen !== "game-screen" || !DOM.gameMenu.hidden;
+  }
 }
 
 
@@ -3989,7 +4008,7 @@ const MISSIONS = {
   ],
 
   secret: [
-    { id:"christmas-login", title:"メリークリスマス！", description:"12月15日～25日に初めてゲーム画面を開く", target:1 },
+    { id:"christmas-login", title:"メリークリスマス！", description:"12月中に初めてゲーム画面を開く", target:1 },
     {
       id: "secret",
       title: "秘密のミッション",
@@ -4391,7 +4410,7 @@ function initButtons() {
         if (state.selectedSlot === index) {
           state.gameStarted=false;
           state.selectedSlot=null;
-          gameSession++;
+          clearConsumption();
         }
         saveSlots[index]=null;
         saveAllSlots();
@@ -4885,6 +4904,7 @@ function gameLoop(timestamp) {
       state.isEating?"eat":state.isDrinking?"drink":
       !state.grounded?"jump":state.isMoving?"walk":"idle";
     animateBird(motion,delta);
+    updateConsumption(realDelta);
     if(stoveFlames?.visible){
       for(let i=0;i<stoveFlames.children.length;i++)stoveFlames.children[i].scale.y=.80+.25*Math.sin(timestamp*.014+i*1.62);
     }
@@ -5165,7 +5185,7 @@ function toggleCageDoor() {
 }
 
 function resetSession() {
-  gameSession++;
+  clearConsumption();
   dismissConfirmDialog();if($("christmas-dialog"))$("christmas-dialog").hidden=true;
   endingTransition=null;if(whiteout)whiteout.style.display="none";
   state.hotSeconds=state.burnSeconds=state.wetSeconds=state.burnWaterCharge=0;state.burning=false;
@@ -5175,7 +5195,7 @@ function resetSession() {
   finishOwnerMotion();
   ownerRoute=[];
   ownerRouteGoal="";
-  state.isEating=state.isDrinking=state.isSleeping=state.isBathing=state.isMoving=false;
+  state.isSleeping=state.isBathing=state.isMoving=false;
   state.velocityY=0;
   state.grounded=true;
   state.lastFlapAt=0;
@@ -5247,7 +5267,7 @@ function restoreBirdPosition(saved) {
 ========================================================= */
 
 const OUTFIT_DEFINITIONS = [
-  {id:"santa-hat",name:"サンタ帽",unlock:"christmas",description:"12月15日～25日の限定プレゼント",icon:"🎅"},
+  {id:"santa-hat",name:"サンタ帽",unlock:"christmas",limited:true,description:"12月限定プレゼント",icon:"🎅"},
   {id:"flower-crown",name:"お花の冠",unlock:25,description:"共通ミッション達成率25%以上",icon:"🌼"},
   {id:"red-ribbon",name:"赤いリボン",price:10,description:"10コイン",icon:"🎀",color:"#d93645"},
   {id:"blue-ribbon",name:"青いリボン",price:10,description:"10コイン",icon:"🎀",color:"#2358ca"},
@@ -5264,7 +5284,7 @@ const OUTFIT_DEFINITIONS = [
 
 let outfitCommon={
   completed:{}, progress:{}, unlocked:[], equipped:null,
-  christmasLoginClaimed:false, coins:0, claimedRewards:{}, purchased:[], ownerPurchased:[]
+  christmasLoginClaimed:false, christmasOwnerOutfitClaimed:false, coins:0, claimedRewards:{}, purchased:[], ownerPurchased:[]
 };
 
 
@@ -5284,6 +5304,15 @@ function readOutfitCommon() {
   outfitCommon.coins=Number.isFinite(Number(outfitCommon.coins))?Math.max(0,Math.floor(Number(outfitCommon.coins))):0;
   for(const id of outfitCommon.purchased)if(!outfitCommon.unlocked.includes(id))outfitCommon.unlocked.push(id);
   if(outfitCommon.equipped&&!outfitCommon.unlocked.includes(outfitCommon.equipped))outfitCommon.equipped=null;
+}
+
+function isOwnerOutfitOwned(item) {
+  if (item.unlock === "christmas") return outfitCommon.christmasOwnerOutfitClaimed === true;
+  return item.price === 0 || outfitCommon.ownerPurchased.includes(item.id);
+}
+
+function limitedOutfitsFirst(items) {
+  return [...items].sort((a, b) => Number(!!b.limited) - Number(!!a.limited));
 }
 
 function saveOutfitCommon() {
@@ -5385,25 +5414,34 @@ function addCommonMissionProgress(missionId, amount=1) {
   updateHUD();
 }
 
-function checkChristmasFirstLogin() {
-  const now=new Date();
-  const isChristmas=now.getMonth()===11&&now.getDate()>=15&&now.getDate()<=25;
-  if(!isChristmas||outfitCommon.christmasLoginClaimed)return;
-  outfitCommon.christmasLoginClaimed=true;
-  outfitCommon.progress["christmas-login"]=1;
-  outfitCommon.completed["christmas-login"]=true;
-  if(!outfitCommon.unlocked.includes("santa-hat"))outfitCommon.unlocked.push("santa-hat");
+function checkChristmasFirstLogin(now = new Date()) {
+  if (now.getMonth() !== 11) return;
+
+  const gifts = [];
+  if (!outfitCommon.christmasLoginClaimed) {
+    outfitCommon.christmasLoginClaimed = true;
+    outfitCommon.progress["christmas-login"] = 1;
+    outfitCommon.completed["christmas-login"] = true;
+    gifts.push("サンタ帽");
+  }
+  if (!outfitCommon.christmasOwnerOutfitClaimed) {
+    outfitCommon.christmasOwnerOutfitClaimed = true;
+    gifts.push("サンタ服");
+  }
+  if (!gifts.length) return;
+
   finalizeMissionProgress(false);
   saveOutfitCommon();
-  pendingChristmasPopup=true;
+  pendingChristmasPopup = gifts.join("と") + "をプレゼント！";
   updateHUD();
 }
 
 function showChristmasPopup() {
-  pendingChristmasPopup=false;
-  state.gamePaused=true;
+  $("christmas-title").textContent = pendingChristmasPopup;
+  pendingChristmasPopup = "";
+  state.gamePaused = true;
   resetInputs();
-  $("christmas-dialog").hidden=false;
+  $("christmas-dialog").hidden = false;
 }
 
 function debugPurchaseEnabled() {
@@ -5411,6 +5449,7 @@ function debugPurchaseEnabled() {
 }
 
 function purchasePrice(item) {
+  if (item.limited && typeof item.price !== "number") return null;
   if (debugPurchaseEnabled()) return 0;
   return typeof item.price === "number"?item.price:null;
 }
@@ -5553,16 +5592,17 @@ function updateOutfitList(){
   $("outfit-tab-owned").setAttribute("aria-selected",String(outfitSubject==="bird"));$("outfit-tab-shop").setAttribute("aria-selected",String(outfitSubject==="owner"));
   list.replaceChildren();
   if(outfitSubject==="owner"){
-    for(const item of OWNER_OUTFITS){
-      const owned=item.price===0||outfitCommon.ownerPurchased.includes(item.id),price=debugPurchaseEnabled()?0:item.price;
+    for(const item of limitedOutfitsFirst(OWNER_OUTFITS)){
+      const owned = isOwnerOutfitOwned(item);
+      const price = purchasePrice(item);
       const selected=(state.ownerOutfit||"casual-default")===item.id;
       const button=document.createElement("button");button.type="button";button.className="outfit-item"+(selected?" selected":"");
       const icon=document.createElement("span");icon.className="owner-outfit-swatch";icon.style.background="linear-gradient(to bottom,#"+item.top.toString(16).padStart(6,"0")+" 60%,#"+item.pants.toString(16).padStart(6,"0")+" 60%)";
       const name=document.createElement("strong");name.textContent=item.name;
-      const label=document.createElement("span");label.className="outfit-description";label.textContent=selected?"着用中":owned?"着用する":price+" コインで購入";
-      button.append(icon,name,label);button.disabled=!owned&&outfitCommon.coins<price;
+      const label=document.createElement("span");label.className="outfit-description";label.textContent=selected?"着用中":owned?"着用する":price===null?item.description:price+" コインで購入";
+      button.append(icon,name,label);button.disabled=!owned&&(price===null||outfitCommon.coins<price);
       button.addEventListener("click",()=>{
-        if(!owned){if(outfitCommon.coins<price||outfitCommon.ownerPurchased.includes(item.id))return;outfitCommon.coins-=price;outfitCommon.ownerPurchased.push(item.id);saveOutfitCommon();}
+        if(!isOwnerOutfitOwned(item)){if(price===null||outfitCommon.coins<price)return;outfitCommon.coins-=price;outfitCommon.ownerPurchased.push(item.id);saveOutfitCommon();}
         state.ownerOutfit=item.price===0?null:item.id;applyOwnerOutfit();saveGame();updateHUD();updateOutfitList();playSound("click");
       });
       list.appendChild(button);
@@ -5571,7 +5611,7 @@ function updateOutfitList(){
   const none=document.createElement("button");none.type="button";
   none.className="outfit-item"+(state.equippedOutfit===null?" selected":"");
   none.textContent="何もつけない";none.addEventListener("click",()=>equipOutfit(null));list.appendChild(none);
-  for(const item of OUTFIT_DEFINITIONS){
+  for(const item of limitedOutfitsFirst(OUTFIT_DEFINITIONS)){
     const owned=outfitCommon.unlocked.includes(item.id),price=purchasePrice(item);
     const button=document.createElement("button");button.type="button";
     button.className="outfit-item"+(state.equippedOutfit===item.id?" selected":"")+(owned?"":" outfit-locked");
@@ -5589,7 +5629,9 @@ function updateOutfitList(){
       button.disabled=price===null||outfitCommon.coins<price;
       if(price!==null)button.addEventListener("click",()=>purchaseOutfit(item.id));
     }
-    button.append(icon,title,sub);list.appendChild(button);
+    button.append(icon,title,sub);
+    if (item.limited) list.insertBefore(button, none);
+    else list.appendChild(button);
   }
 }
 
